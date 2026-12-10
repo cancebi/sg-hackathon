@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Banking Utilities</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #1e3a8a;
+            text-align: center;
+        }
+
+        section {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+
+        input, button {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Banking Utilities</h1>
+
+    <section>
+        <h2>IBAN Validator</h2>
+
+        <input id="iban" placeholder="Enter IBAN" maxlength="80">
+        <button onclick="validateIban()">Validate</button>
+
+        <p id="iban-result"></p>
+        <small>Supported countries: FR, DE, GB</small>
+    </section>
+
+    <section>
+        <h2>Loan Simulator</h2>
+
+        <label for="amount">Amount (€)</label>
+        <input id="amount" type="number" value="10000">
+
+        <label for="rate">Annual interest rate (%)</label>
+        <input id="rate" type="number" value="5"
+               min="0" max="100" step="0.01">
+
+        <label for="months">Duration (months)</label>
+        <input id="months" type="number" value="60">
+
+        <button onclick="simulateLoan()">Simulate</button>
+
+        <p id="loan-result"></p>
+    </section>
+
+    <p>Demo only. Use sample data.</p>
+
+    <a href="/docs">API Documentation</a> |
+    <a href="/health">Health</a>
+
+    <script>
+        async function post(url, data) {
+            const response = await fetch(url, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            });
+
+            if (!response.ok) {
+                throw new Error("Request failed");
+            }
+
+            return response.json();
+        }
+
+        async function validateIban() {
+            const result = document.getElementById("iban-result");
+
+            try {
+                const data = await post("/api/iban/validate", {
+                    iban: document.getElementById("iban").value
+                });
+
+                result.textContent = data.valid
+                    ? "Valid IBAN"
+                    : "Invalid or unsupported IBAN";
+            } catch {
+                result.textContent = "Validation failed";
+            }
+        }
+
+        async function simulateLoan() {
+            const result = document.getElementById("loan-result");
+
+            try {
+                const data = await post("/api/loan/simulate", {
+                    amount: Number(document.getElementById("amount").value),
+                    annual_rate: Number(document.getElementById("rate").value),
+                    months: Number(document.getElementById("months").value)
+                });
+
+                result.textContent =
+                    "Monthly payment: €" + data.monthly_payment +
+                    " | Total repayment: €" + data.total_payment;
+            } catch {
+                result.textContent = "Simulation failed. Check your inputs.";
+            }
+        }
+    </script>
+</body>
+</html>
