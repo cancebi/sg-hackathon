@@ -63,3 +63,37 @@ resource "aws_route_table_association" "public" {
   subnet_id      = each.value
   route_table_id = aws_route_table.public_route_table.id
 }
+
+resource "aws_nat_gateway" "main" {
+  availability_mode = "regional"
+  vpc_id            = aws_vpc.vpc.id
+
+  depends_on = [aws_internet_gateway.internet_gateway]
+
+  tags = {
+    Name = "${var.project_name}-nat"
+  }
+}
+
+resource "aws_route_table" "private_route_table" {
+  vpc_id = aws_vpc.vpc.id
+
+  route {
+    cidr_block     = "0.0.0.0/0"
+    nat_gateway_id = aws_nat_gateway.main.id
+  }
+
+  tags = {
+    Name = "${var.project_name}-private-rt"
+  }
+}
+
+resource "aws_route_table_association" "private" {
+  for_each = {
+    priv_1 = aws_subnet.main["priv_1"].id
+    priv_2 = aws_subnet.main["priv_2"].id
+  }
+
+  subnet_id      = each.value
+  route_table_id = aws_route_table.private_route_table.id
+}
