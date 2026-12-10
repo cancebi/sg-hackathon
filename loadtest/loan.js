@@ -9,13 +9,13 @@ export const options = {
             executor: 'ramping-arrival-rate',
             startRate: 5,
             timeUnit: '1s',
-            preAllocatedVUs: 30,
+            preAllocatedVUs: 60,
             maxVUs: 100,
 
             stages: [
                 { duration: '30s', target: 10 },
                 { duration: '1m', target: 50 },
-                { duration: '3m', target: 50 },
+                { duration: '5m', target: 50 },
                 { duration: '30s', target: 0 },
             ],
         },
