@@ -32,3 +32,34 @@ resource "aws_subnet" "main" {
     Name = "${var.project_name}-${each.key}"
   }
 }
+
+resource "aws_internet_gateway" "internet_gateway" {
+  vpc_id = aws_vpc.vpc.id
+
+  tags = {
+    Name = "internet-gateway"
+  }
+}
+
+resource "aws_route_table" "public_route_table" {
+  vpc_id = aws_vpc.vpc.id
+
+  route {
+    cidr_block = "0.0.0.0/0"
+    gateway_id = aws_internet_gateway.internet_gateway.id
+  }
+
+  tags = {
+    Name = "public-route-table"
+  }
+}
+
+resource "aws_route_table_association" "public" {
+  for_each = {
+    pub_1 = aws_subnet.main["pub_1"].id
+    pub_2 = aws_subnet.main["pub_2"].id
+  }
+
+  subnet_id      = each.value
+  route_table_id = aws_route_table.public_route_table.id
+}
