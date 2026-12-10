@@ -12,3 +12,8 @@ variable "environment" {
   type    = string
   default = "dev"
 }
+
+variable "github_oidc_subject" {
+  type        = string
+  description = "Authorized GitHub Actions OIDC subject"
+}

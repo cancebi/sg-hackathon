@@ -1,0 +1,1 @@
+github_oidc_subject = "repo:cancebi@96293805/sg-hackathon@1491420013:ref:refs/heads/main"
